@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Account actual balance = accounts.unassigned + sum(pot balances); never store it separately (keeps the "pots sum to account" rule true by construction).
+- Balance-changing actions go through Postgres RPCs (record_expense, move_money, confirm_allocation) so they are atomic.
+- Live sync uses a per-household private broadcast topic `household:<id>` rung by triggers; clients refetch the ["household"] query.
+- Budget math lives in src/lib/budget.ts with tests in src/test/budget.test.ts.

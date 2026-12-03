@@ -10,33 +10,132 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedBudgetRouteImport } from './routes/_authenticated/budget'
+import { Route as AuthenticatedInstellingenRouteImport } from './routes/_authenticated/instellingen'
+import { Route as AuthenticatedMaandafsluitingRouteImport } from './routes/_authenticated/maandafsluiting'
+import { Route as AuthenticatedOverzichtRouteImport } from './routes/_authenticated/overzicht'
+import { Route as AuthenticatedRekeningenRouteImport } from './routes/_authenticated/rekeningen'
+import { Route as AuthenticatedUitgavenRouteImport } from './routes/_authenticated/uitgaven'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedBudgetRoute = AuthenticatedBudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedInstellingenRoute =
+  AuthenticatedInstellingenRouteImport.update({
+    id: '/instellingen',
+    path: '/instellingen',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMaandafsluitingRoute =
+  AuthenticatedMaandafsluitingRouteImport.update({
+    id: '/maandafsluiting',
+    path: '/maandafsluiting',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOverzichtRoute = AuthenticatedOverzichtRouteImport.update({
+  id: '/overzicht',
+  path: '/overzicht',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRekeningenRoute = AuthenticatedRekeningenRouteImport.update({
+  id: '/rekeningen',
+  path: '/rekeningen',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedUitgavenRoute = AuthenticatedUitgavenRouteImport.update({
+  id: '/uitgaven',
+  path: '/uitgaven',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/budget': typeof AuthenticatedBudgetRoute
+  '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/maandafsluiting': typeof AuthenticatedMaandafsluitingRoute
+  '/overzicht': typeof AuthenticatedOverzichtRoute
+  '/rekeningen': typeof AuthenticatedRekeningenRoute
+  '/uitgaven': typeof AuthenticatedUitgavenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/budget': typeof AuthenticatedBudgetRoute
+  '/instellingen': typeof AuthenticatedInstellingenRoute
+  '/maandafsluiting': typeof AuthenticatedMaandafsluitingRoute
+  '/overzicht': typeof AuthenticatedOverzichtRoute
+  '/rekeningen': typeof AuthenticatedRekeningenRoute
+  '/uitgaven': typeof AuthenticatedUitgavenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/budget': typeof AuthenticatedBudgetRoute
+  '/_authenticated/instellingen': typeof AuthenticatedInstellingenRoute
+  '/_authenticated/maandafsluiting': typeof AuthenticatedMaandafsluitingRoute
+  '/_authenticated/overzicht': typeof AuthenticatedOverzichtRoute
+  '/_authenticated/rekeningen': typeof AuthenticatedRekeningenRoute
+  '/_authenticated/uitgaven': typeof AuthenticatedUitgavenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/budget'
+    | '/instellingen'
+    | '/maandafsluiting'
+    | '/overzicht'
+    | '/rekeningen'
+    | '/uitgaven'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/budget'
+    | '/instellingen'
+    | '/maandafsluiting'
+    | '/overzicht'
+    | '/rekeningen'
+    | '/uitgaven'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/budget'
+    | '/_authenticated/instellingen'
+    | '/_authenticated/maandafsluiting'
+    | '/_authenticated/overzicht'
+    | '/_authenticated/rekeningen'
+    | '/_authenticated/uitgaven'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +147,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/budget': {
+      id: '/_authenticated/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof AuthenticatedBudgetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/instellingen': {
+      id: '/_authenticated/instellingen'
+      path: '/instellingen'
+      fullPath: '/instellingen'
+      preLoaderRoute: typeof AuthenticatedInstellingenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/maandafsluiting': {
+      id: '/_authenticated/maandafsluiting'
+      path: '/maandafsluiting'
+      fullPath: '/maandafsluiting'
+      preLoaderRoute: typeof AuthenticatedMaandafsluitingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/overzicht': {
+      id: '/_authenticated/overzicht'
+      path: '/overzicht'
+      fullPath: '/overzicht'
+      preLoaderRoute: typeof AuthenticatedOverzichtRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/rekeningen': {
+      id: '/_authenticated/rekeningen'
+      path: '/rekeningen'
+      fullPath: '/rekeningen'
+      preLoaderRoute: typeof AuthenticatedRekeningenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/uitgaven': {
+      id: '/_authenticated/uitgaven'
+      path: '/uitgaven'
+      fullPath: '/uitgaven'
+      preLoaderRoute: typeof AuthenticatedUitgavenRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBudgetRoute: typeof AuthenticatedBudgetRoute
+  AuthenticatedInstellingenRoute: typeof AuthenticatedInstellingenRoute
+  AuthenticatedMaandafsluitingRoute: typeof AuthenticatedMaandafsluitingRoute
+  AuthenticatedOverzichtRoute: typeof AuthenticatedOverzichtRoute
+  AuthenticatedRekeningenRoute: typeof AuthenticatedRekeningenRoute
+  AuthenticatedUitgavenRoute: typeof AuthenticatedUitgavenRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBudgetRoute: AuthenticatedBudgetRoute,
+  AuthenticatedInstellingenRoute: AuthenticatedInstellingenRoute,
+  AuthenticatedMaandafsluitingRoute: AuthenticatedMaandafsluitingRoute,
+  AuthenticatedOverzichtRoute: AuthenticatedOverzichtRoute,
+  AuthenticatedRekeningenRoute: AuthenticatedRekeningenRoute,
+  AuthenticatedUitgavenRoute: AuthenticatedUitgavenRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
