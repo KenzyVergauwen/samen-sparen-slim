@@ -13,7 +13,7 @@ export const POT_COLORS: Record<string, string> = {
 };
 export const POT_COLOR_LABELS: Record<string, string> = { emerald: "Groen", sky: "Blauw", amber: "Geel", rose: "Roze", violet: "Paars", slate: "Grijs" };
 
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: ReactNode }) {
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string | undefined; actions?: ReactNode }) {
   return (
     <div className="mb-6 grid gap-3 sm:flex sm:items-end sm:justify-between">
       <div className="min-w-0">

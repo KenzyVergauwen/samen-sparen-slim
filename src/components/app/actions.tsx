@@ -59,12 +59,12 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
 
   async function saveExpense() {
     const amount = parseEuro(exp.amount);
-    if (!exp.pot) return toast.error("Kies een potje");
-    if (!(amount > 0)) return toast.error("Vul een geldig bedrag groter dan € 0 in");
+    if (!exp.pot) { toast.error("Kies een potje"); return; }
+    if (!(amount > 0)) { toast.error("Vul een geldig bedrag groter dan € 0 in"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("record_expense", { _pot: exp.pot, _amount: amount, _desc: exp.desc, _date: exp.date });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     const pot = pots.find((p) => p.id === exp.pot);
     toast.success(`Uitgave van ${formatEuro(amount)} geregistreerd${pot ? ` op ${pot.name}` : ""}`);
     if (pot && pot.balance - amount < 0) toast.warning(`Let op: ${pot.name} staat nu negatief`);
@@ -79,12 +79,12 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
   const accName = (id?: string) => accounts.find((a) => a.id === id)?.name ?? "";
 
   async function saveMove() {
-    if (!mv.from || !mv.to) return toast.error("Kies beide potjes");
-    if (!(mvAmount > 0)) return toast.error("Vul een geldig bedrag groter dan € 0 in");
+    if (!mv.from || !mv.to) { toast.error("Kies beide potjes"); return; }
+    if (!(mvAmount > 0)) { toast.error("Vul een geldig bedrag groter dan € 0 in"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("move_money", { _from: mv.from, _to: mv.to, _amount: mvAmount, _desc: mv.desc });
     setBusy(false);
-    if (error) return toast.error(errMsg(error));
+    if (error) { toast.error(errMsg(error)); return; }
     toast.success(`${formatEuro(mvAmount)} verschoven van ${from?.name} naar ${to?.name}`);
     if (crossAccount) toast.info(`Vergeet niet: maak ${formatEuro(mvAmount)} over van ${accName(from?.account_id)} naar ${accName(to?.account_id)}`, { duration: 8000 });
     setMv((s) => ({ ...s, open: false }));

@@ -18,7 +18,7 @@ export function DemoButton() {
         setBusy(true);
         const { error } = await supabase.rpc("load_demo", { _hid: household.id });
         setBusy(false);
-        if (error) return toast.error(errMsg(error));
+        if (error) { toast.error(errMsg(error)); return; }
         toast.success("Demodata geladen — kijk gerust rond!");
         void qc.invalidateQueries({ queryKey: ["household"] });
       }}
