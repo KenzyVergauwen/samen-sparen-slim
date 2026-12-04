@@ -2,10 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useHousehold } from "@/hooks/use-household";
-import { accountBalance, formatEuro, sum, totals } from "@/lib/budget";
+import { accountBalance, activePots, currentMonth, formatEuro, incomesForMonth, sum, totals } from "@/lib/budget";
 import { Card, EmptyState, GoalCard, Kpi, Money, PageHeader, PotIcon } from "@/components/app/ui";
 import { DemoButton } from "@/components/app/DemoButton";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/overzicht")({
@@ -24,7 +25,9 @@ export const Route = createFileRoute("/_authenticated/overzicht")({
 
 function Overzicht() {
   const { household, accounts, pots, incomes } = useHousehold();
-  const t = totals(incomes, pots);
+  const active = activePots(pots);
+  const monthIncomes = incomesForMonth(incomes, currentMonth());
+  const t = totals(monthIncomes, active);
   const total = sum(accounts.map((a) => accountBalance(a, pots)));
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
@@ -48,8 +51,8 @@ function Overzicht() {
       <PageHeader title="Overzicht" subtitle={`${household?.name} · ${household?.partner1_name} & ${household?.partner2_name}`} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         <Kpi label="Totaal spaargeld" value={total} hint={`${accounts.length} rekeningen`} />
-        <Kpi label="Maandelijkse inkomsten" value={t.income} hint={`${incomes.length} bronnen`} />
-        <Kpi label="Totaal gebudgetteerd" value={t.budgeted} hint={`${pots.length} potjes`} />
+        <Kpi label="Inkomsten deze maand" value={t.income} hint={`${monthIncomes.length} bronnen`} />
+        <Kpi label="Totaal gebudgetteerd" value={t.budgeted} hint={`${active.length} actieve potjes`} />
         <Kpi label="Maandelijks spaaroverschot" value={t.surplus} hint={t.surplus >= 0 ? `${formatEuro(t.perPerson)} per persoon` : "Je budgetteert meer dan je verdient"} tone={t.surplus >= 0 ? "positive" : "negative"} />
       </div>
 
@@ -58,7 +61,7 @@ function Overzicht() {
           <h2 className="mb-3 text-lg font-bold">Spaarrekeningen</h2>
           <div className="space-y-3">
             {accounts.map((a) => {
-              const list = pots.filter((p) => p.account_id === a.id);
+              const list = active.filter((p) => p.account_id === a.id);
               const bal = accountBalance(a, pots);
               const isOpen = open[a.id] ?? true;
               return (
@@ -71,22 +74,26 @@ function Overzicht() {
                     <div className="text-right"><div className="text-[11px] text-muted-foreground">Actueel saldo</div><Money value={bal} className="text-lg font-bold" /></div>
                     <ChevronDown className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
                   </button>
-                  {isOpen && (list.length > 0 || a.unassigned !== 0) && (
+                  {isOpen && (
                     <ul className="divide-y border-t">
-                      {list.map((p) => (
-                        <li key={p.id} className={cn("grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-5 py-3", p.balance < 0 && "bg-warning-soft")}>
-                          <PotIcon icon={p.icon} color={p.color} />
-                          <div className="min-w-0"><div className="truncate text-sm font-medium">{p.name}</div><div className="text-xs text-muted-foreground">{formatEuro(p.monthly_budget)} / maand</div></div>
-                          <Money value={p.balance} className="text-sm font-semibold" />
-                        </li>
-                      ))}
-                      {a.unassigned !== 0 && (
-                        <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-5 py-3">
-                          <PotIcon icon={a.owner_partner ? "🎯" : "📥"} color="slate" />
-                          <div className="min-w-0 text-sm font-medium text-muted-foreground">{a.owner_partner ? "Spaargeld" : "Nog niet toegewezen"}</div>
-                          <Money value={a.unassigned} className="text-sm font-semibold" />
-                        </li>
-                      )}
+                      {list.map((p) => {
+                        const targetPct = p.is_temporary && p.target_amount ? Math.min(100, Math.max(0, (p.balance / p.target_amount) * 100)) : null;
+                        return (
+                          <li key={p.id} className={cn("px-5 py-3", p.balance < 0 && "bg-warning-soft")}>
+                            <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                              <PotIcon icon={p.icon} color={p.color} />
+                              <div className="min-w-0"><div className="truncate text-sm font-medium">{p.name}{p.is_temporary && <span className="ml-2 text-xs font-normal text-muted-foreground">Tijdelijk</span>}</div><div className="text-xs text-muted-foreground">{p.is_temporary && p.target_amount ? `${formatEuro(p.target_amount)} doel` : `${formatEuro(p.monthly_budget)} / maand`}</div></div>
+                              <Money value={p.balance} className="text-sm font-semibold" />
+                            </div>
+                            {targetPct !== null && <Progress value={targetPct} className="ml-[52px] mt-2 h-1.5 w-auto" />}
+                          </li>
+                        );
+                      })}
+                      <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-5 py-3">
+                        <PotIcon icon={a.owner_partner ? "🎯" : "📥"} color="slate" />
+                        <div className="min-w-0 text-sm font-medium text-muted-foreground">{a.owner_partner ? "Vrij spaargeld" : "Nog niet toegewezen"}</div>
+                        <Money value={a.unassigned} className="text-sm font-semibold" />
+                      </li>
                     </ul>
                   )}
                 </Card>

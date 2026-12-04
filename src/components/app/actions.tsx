@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { errMsg, useHousehold } from "@/hooks/use-household";
-import { formatEuro, parseEuro } from "@/lib/budget";
+import { activePots, formatEuro, parseEuro } from "@/lib/budget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,11 +14,11 @@ type Ctx = { openExpense: (potId?: string) => void; openMove: (fromId?: string) 
 const ActionsCtx = createContext<Ctx>({ openExpense: () => {}, openMove: () => {} });
 export const useActions = () => useContext(ActionsCtx);
 
-export function AmountInput({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+export function AmountInput({ id, value, onChange, autoFocus }: { id: string; value: string; onChange: (v: string) => void; autoFocus?: boolean }) {
   return (
     <div className="relative">
       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">€</span>
-      <Input id={id} inputMode="decimal" placeholder="0,00" className="pl-7 text-lg tabular-nums" value={value} onChange={(e) => onChange(e.target.value)} />
+      <Input id={id} inputMode="decimal" placeholder="0,00" className="pl-7 text-lg tabular-nums" value={value} onChange={(e) => onChange(e.target.value)} autoFocus={autoFocus} />
     </div>
   );
 }
@@ -30,7 +30,7 @@ function PotSelect({ id, value, onChange, exclude }: { id: string; value: string
       <SelectTrigger id={id}><SelectValue placeholder="Kies een potje" /></SelectTrigger>
       <SelectContent>
         {accounts.map((a) => {
-          const list = pots.filter((p) => p.account_id === a.id && p.id !== exclude);
+          const list = activePots(pots).filter((p) => p.account_id === a.id && p.id !== exclude);
           if (!list.length) return null;
           return (
             <SelectGroup key={a.id}>
@@ -61,6 +61,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
     const amount = parseEuro(exp.amount);
     if (!exp.pot) { toast.error("Kies een potje"); return; }
     if (!(amount > 0)) { toast.error("Vul een geldig bedrag groter dan € 0 in"); return; }
+    if (!exp.date) { toast.error("Kies een datum"); return; }
     setBusy(true);
     const { error } = await supabase.rpc("record_expense", { _pot: exp.pot, _amount: amount, _desc: exp.desc, _date: exp.date });
     setBusy(false);
@@ -107,15 +108,15 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="exp-pot">Potje</Label><PotSelect id="exp-pot" value={exp.pot} onChange={(v) => setExp((s) => ({ ...s, pot: v }))} /></div>
-            <div className="space-y-1.5"><Label htmlFor="exp-amount">Bedrag</Label><AmountInput id="exp-amount" value={exp.amount} onChange={(v) => setExp((s) => ({ ...s, amount: v }))} /></div>
+            <div className="space-y-1.5"><Label htmlFor="exp-amount">Bedrag</Label><AmountInput id="exp-amount" value={exp.amount} onChange={(v) => setExp((s) => ({ ...s, amount: v }))} autoFocus /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5"><Label htmlFor="exp-desc">Omschrijving</Label><Input id="exp-desc" placeholder="Optioneel" value={exp.desc} onChange={(e) => setExp((s) => ({ ...s, desc: e.target.value }))} /></div>
+              <div className="space-y-1.5"><Label htmlFor="exp-desc">Omschrijving</Label><Input id="exp-desc" placeholder="bv. supermarkt" value={exp.desc} onChange={(e) => setExp((s) => ({ ...s, desc: e.target.value }))} /></div>
               <div className="space-y-1.5"><Label htmlFor="exp-date">Datum</Label><Input id="exp-date" type="date" value={exp.date} onChange={(e) => setExp((s) => ({ ...s, date: e.target.value }))} /></div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setExp((s) => ({ ...s, open: false }))}>Annuleren</Button>
-            <Button onClick={saveExpense} disabled={busy}>Uitgave opslaan</Button>
+            <Button onClick={saveExpense} disabled={busy}>{busy ? "Opslaan…" : "Uitgave opslaan"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -124,7 +125,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Geld verschuiven</DialogTitle>
-            <DialogDescription>Verplaats geld van het ene potje naar het andere.</DialogDescription>
+            <DialogDescription>Verplaats geld van het ene actieve potje naar het andere.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-1.5"><Label htmlFor="mv-from">Van potje</Label><PotSelect id="mv-from" value={mv.from} onChange={(v) => setMv((s) => ({ ...s, from: v }))} exclude={mv.to} /></div>
@@ -143,7 +144,7 @@ export function ActionsProvider({ children }: { children: ReactNode }) {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setMv((s) => ({ ...s, open: false }))}>Annuleren</Button>
-            <Button onClick={saveMove} disabled={busy}>Verschuiven</Button>
+            <Button onClick={saveMove} disabled={busy}>{busy ? "Verschuiven…" : "Verschuiven"}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

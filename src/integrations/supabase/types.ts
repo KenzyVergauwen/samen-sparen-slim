@@ -60,6 +60,7 @@ export type Database = {
           details: NonNullable<Json>
           household_id: string
           id: string
+          month: string
           total: number
         }
         ComputedFields: never
@@ -69,6 +70,7 @@ export type Database = {
           details?: NonNullable<Json>
           household_id: string
           id?: string
+          month?: string
           total: number
         }
         Update: {
@@ -77,6 +79,7 @@ export type Database = {
           details?: NonNullable<Json>
           household_id?: string
           id?: string
+          month?: string
           total?: number
         }
         Relationships: [
@@ -156,6 +159,7 @@ export type Database = {
           created_at: string
           household_id: string
           id: string
+          month: string
           name: string
         }
         ComputedFields: never
@@ -164,6 +168,7 @@ export type Database = {
           created_at?: string
           household_id: string
           id?: string
+          month?: string
           name: string
         }
         Update: {
@@ -171,6 +176,7 @@ export type Database = {
           created_at?: string
           household_id?: string
           id?: string
+          month?: string
           name?: string
         }
         Relationships: [
@@ -186,37 +192,49 @@ export type Database = {
       pots: {
         Row: {
           account_id: string
+          archived_at: string | null
           balance: number
           color: string
           created_at: string
           household_id: string
           icon: string
           id: string
+          is_temporary: boolean
           monthly_budget: number
           name: string
+          target_amount: number | null
+          target_date: string | null
         }
         ComputedFields: never
         Insert: {
           account_id: string
+          archived_at?: string | null
           balance?: number
           color?: string
           created_at?: string
           household_id: string
           icon?: string
           id?: string
+          is_temporary?: boolean
           monthly_budget?: number
           name: string
+          target_amount?: number | null
+          target_date?: string | null
         }
         Update: {
           account_id?: string
+          archived_at?: string | null
           balance?: number
           color?: string
           created_at?: string
           household_id?: string
           icon?: string
           id?: string
+          is_temporary?: boolean
           monthly_budget?: number
           name?: string
+          target_amount?: number | null
+          target_date?: string | null
         }
         Relationships: [
           {
@@ -305,11 +323,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      archive_pot: { Args: { _pot: string; _to: string }; Returns: undefined }
+      archive_pot_to_buffer: { Args: { _pot: string }; Returns: undefined }
+      assign_money: {
+        Args: { _account: string; _amount: number; _desc: string; _pot: string }
+        Returns: undefined
+      }
       confirm_allocation: { Args: { _hid: string }; Returns: number }
+      confirm_month_allocation: {
+        Args: { _hid: string; _month: string }
+        Returns: number
+      }
       create_household: {
         Args: { _name: string; _p1: string; _p2: string }
         Returns: string
       }
+      delete_account: { Args: { _account: string }; Returns: undefined }
+      delete_transaction: { Args: { _tx: string }; Returns: undefined }
       is_member: { Args: { _hid: string }; Returns: boolean }
       join_household: { Args: { _code: string }; Returns: string }
       load_demo: { Args: { _hid: string }; Returns: undefined }
@@ -319,6 +349,20 @@ export type Database = {
       }
       record_expense: {
         Args: { _amount: number; _date: string; _desc: string; _pot: string }
+        Returns: undefined
+      }
+      set_account_balance: {
+        Args: { _account: string; _balance: number }
+        Returns: undefined
+      }
+      update_expense: {
+        Args: {
+          _amount: number
+          _date: string
+          _desc: string
+          _pot: string
+          _tx: string
+        }
         Returns: undefined
       }
     }
